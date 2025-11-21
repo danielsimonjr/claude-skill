@@ -1,0 +1,77 @@
+# Find async functions without try-catch blocks
+#
+# This rule finds async functions that use await but don't have try-catch error handling.
+# This can lead to unhandled promise rejections.
+#
+# Example matches:
+#   async function getData() {
+#     const result = await fetch('/api');
+#     return result;
+#   }
+#
+# Non-matches:
+#   async function getData() {
+#     try {
+#       const result = await fetch('/api');
+#       return result;
+#     } catch (error) {
+#       console.error(error);
+#     }
+#   }
+#
+# Usage:
+#   ast-grep scan --rule find-missing-error-handling.yml /path/to/project
+
+id: async-missing-error-handling
+language: javascript
+severity: warning
+message: "Async function uses await without try-catch error handling"
+
+rule:
+  all:
+    # Match async functions
+    - any:
+        - kind: function_declaration
+        - kind: arrow_function
+        - kind: function_expression
+        - kind: method_definition
+
+    # Must have async keyword
+    - has:
+        kind: async
+        stopBy: end
+
+    # Must have await expression
+    - has:
+        pattern: await $_
+        stopBy: end
+
+    # Must NOT have try-catch block
+    - not:
+        has:
+          any:
+            - pattern: |
+                try {
+                  $$$
+                } catch ($ERR) {
+                  $$$
+                }
+            - pattern: |
+                try {
+                  $$$
+                } catch ($ERR) {
+                  $$$
+                } finally {
+                  $$$
+                }
+          stopBy: end
+
+# Additional metadata
+note: |
+  Error handling in async functions is crucial for application stability.
+  Consider adding try-catch blocks or ensuring errors are handled at a higher level.
+
+  Alternative patterns:
+  - Use .catch() on promises
+  - Handle errors at the call site
+  - Use a global error handler for unhandled rejections

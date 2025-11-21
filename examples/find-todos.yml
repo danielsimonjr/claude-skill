@@ -1,0 +1,78 @@
+# Find TODO, FIXME, HACK, and XXX comments
+#
+# This rule finds all technical debt markers in comments across any language.
+# Useful for tracking items that need attention before release.
+#
+# Example matches:
+#   // TODO: Implement error handling
+#   # FIXME: This is a temporary workaround
+#   /* HACK: Remove this before production */
+#   // XXX: Security concern here
+#
+# Usage:
+#   ast-grep scan --rule find-todos.yml /path/to/project
+
+id: find-technical-debt-comments
+language: javascript  # This works for most C-style languages
+severity: info
+message: "Technical debt marker found in comment"
+
+rule:
+  any:
+    # Match TODO comments
+    - kind: comment
+      regex: ".*(TODO|Todo|todo).*"
+
+    # Match FIXME comments
+    - kind: comment
+      regex: ".*(FIXME|Fixme|fixme).*"
+
+    # Match HACK comments
+    - kind: comment
+      regex: ".*(HACK|Hack|hack).*"
+
+    # Match XXX comments
+    - kind: comment
+      regex: ".*(XXX|xxx).*"
+
+    # Match NOTE comments
+    - kind: comment
+      regex: ".*(NOTE|Note|note):.*"
+
+    # Match BUG comments
+    - kind: comment
+      regex: ".*(BUG|Bug|bug).*"
+
+    # Match OPTIMIZE comments
+    - kind: comment
+      regex: ".*(OPTIMIZE|Optimize|optimize).*"
+
+    # Match REFACTOR comments
+    - kind: comment
+      regex: ".*(REFACTOR|Refactor|refactor).*"
+
+# Additional metadata
+note: |
+  Common technical debt markers and their meanings:
+
+  - TODO: General tasks that need to be done
+  - FIXME: Known bugs or issues that need fixing
+  - HACK: Temporary workarounds that should be replaced
+  - XXX: Warning about problematic or dangerous code
+  - NOTE: Important information or explanations
+  - BUG: Known bugs
+  - OPTIMIZE: Performance improvements needed
+  - REFACTOR: Code that needs refactoring
+
+  Tips for managing technical debt:
+  1. Include issue tracker references: // TODO(#123): Fix this
+  2. Add dates: // FIXME(2025-11-21): Temporary fix
+  3. Add names: // HACK(john): Remove after v2.0
+  4. Use consistent formats for easier parsing
+  5. Review regularly and prioritize
+
+  Tools for better tracking:
+  - IDE extensions that highlight these markers
+  - Pre-commit hooks to prevent TODOs in production
+  - Issue tracker integration
+  - Documentation generators that extract comments

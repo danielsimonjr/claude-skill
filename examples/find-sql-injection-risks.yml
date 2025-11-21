@@ -1,0 +1,69 @@
+# Find potential SQL injection vulnerabilities
+#
+# This rule finds SQL query patterns that directly concatenate or interpolate
+# user input, which can lead to SQL injection vulnerabilities.
+#
+# Example matches:
+#   db.query("SELECT * FROM users WHERE id = " + userId)
+#   db.query(`SELECT * FROM users WHERE name = '${userName}'`)
+#
+# Usage:
+#   ast-grep scan --rule find-sql-injection-risks.yml /path/to/project
+
+id: sql-injection-risk
+language: javascript
+severity: error
+message: "Potential SQL injection vulnerability - use parameterized queries"
+
+rule:
+  any:
+    # String concatenation with SQL keywords
+    - pattern: $DB.$METHOD($SQL + $INPUT)
+      inside:
+        any:
+          - pattern: $SQL
+            regex: ".*(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE).*"
+
+    # Template literals with SQL keywords
+    - pattern: $DB.$METHOD(`$$$${$INPUT}$$$`)
+      inside:
+        any:
+          - pattern: $SQL
+            regex: ".*(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE).*"
+
+    # Direct query method calls with concatenation
+    - pattern: |
+        query($QUERY + $VAR)
+
+    - pattern: |
+        query(`$$$${$VAR}$$$`)
+
+    # Execute methods with string concatenation
+    - pattern: |
+        execute($SQL + $INPUT)
+
+    - pattern: |
+        execute(`$$$${$INPUT}$$$`)
+
+# Additional metadata
+note: |
+  SQL injection is a serious security vulnerability. Always use parameterized queries
+  or prepared statements.
+
+  Safe alternatives:
+
+  1. Parameterized queries (MySQL):
+     db.query('SELECT * FROM users WHERE id = ?', [userId])
+
+  2. Named parameters (PostgreSQL):
+     db.query('SELECT * FROM users WHERE id = $1', [userId])
+
+  3. ORM methods:
+     User.findOne({ where: { id: userId } })
+
+  4. Query builders:
+     knex('users').where('id', userId).select()
+
+  False positives:
+  - Static string concatenation without user input may be flagged
+  - Review each match to determine if user input is actually involved

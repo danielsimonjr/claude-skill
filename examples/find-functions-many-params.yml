@@ -1,0 +1,61 @@
+# Find functions with more than 4 parameters
+#
+# Functions with too many parameters can be difficult to maintain and test.
+# Consider refactoring to use an options object or decomposing the function.
+#
+# Example matches:
+#   function process(a, b, c, d, e) { }
+#   const handler = (req, res, next, auth, logger) => { }
+#
+# Usage:
+#   ast-grep scan --rule find-functions-many-params.yml /path/to/project
+
+id: function-too-many-parameters
+language: javascript
+severity: info
+message: "Function has more than 4 parameters - consider refactoring"
+
+rule:
+  any:
+    # Regular function declarations
+    - kind: function_declaration
+      has:
+        kind: formal_parameters
+        # This will match parameters - you can adjust the pattern to be more specific
+        regex: "\\([^)]*,[^)]*,[^)]*,[^)]*,[^)]*"
+
+    # Arrow functions
+    - kind: arrow_function
+      has:
+        kind: formal_parameters
+        regex: "\\([^)]*,[^)]*,[^)]*,[^)]*,[^)]*"
+
+    # Function expressions
+    - kind: function_expression
+      has:
+        kind: formal_parameters
+        regex: "\\([^)]*,[^)]*,[^)]*,[^)]*,[^)]*"
+
+    # Method definitions
+    - kind: method_definition
+      has:
+        kind: formal_parameters
+        regex: "\\([^)]*,[^)]*,[^)]*,[^)]*,[^)]*"
+
+# Additional metadata
+note: |
+  Refactoring suggestions:
+
+  1. Use an options object:
+     Before: function create(name, age, email, address, phone) { }
+     After:  function create(options) { const {name, age, email, address, phone} = options; }
+
+  2. Decompose into smaller functions:
+     Break the function into smaller, more focused functions
+
+  3. Use builder pattern:
+     For constructors or complex object creation
+
+  Exceptions:
+  - Callback functions (e.g., event handlers) may legitimately have many parameters
+  - Framework-specific functions (e.g., Express middleware) may require specific signatures

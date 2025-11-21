@@ -1,0 +1,49 @@
+# Find console.log, console.warn, and console.error statements
+#
+# This rule finds all console method calls that are commonly used for debugging
+# and should typically be removed before production deployment.
+#
+# Example matches:
+#   console.log('debug');
+#   console.warn('warning');
+#   console.error('error');
+#
+# Usage:
+#   ast-grep scan --rule find-console-logs.yml /path/to/project
+
+id: find-console-logs
+language: javascript
+severity: info
+message: "Console statement found - consider removing debug code before production"
+
+rule:
+  any:
+    # Match console.log with any arguments
+    - pattern: console.log($$$ARGS)
+
+    # Match console.warn with any arguments
+    - pattern: console.warn($$$ARGS)
+
+    # Match console.error with any arguments
+    - pattern: console.error($$$ARGS)
+
+    # Match console.debug with any arguments
+    - pattern: console.debug($$$ARGS)
+
+    # Match console.info with any arguments
+    - pattern: console.info($$$ARGS)
+
+# Optional: Exclude certain patterns
+constraints:
+  # Allow console.error in catch blocks (error handling)
+  ARGS:
+    not:
+      inside:
+        kind: catch_clause
+
+# Additional metadata
+note: |
+  Some console.error statements in error handlers are intentional and acceptable.
+  Review each match to determine if it should be kept or removed.
+
+  Consider using a proper logging library (e.g., winston, pino) instead of console methods.
