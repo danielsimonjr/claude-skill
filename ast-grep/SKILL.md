@@ -252,19 +252,25 @@ When rules don't match:
 3. Verify the node `kind` matches what you expect
 4. Ensure relational rules are searching in the right direction
 
-### Escaping in Inline Rules
+#### Escaping in Inline Rules
 
-When using `--inline-rules`, escape metavariables in shell commands:
-- Use `\$VAR` instead of `$VAR` (shell interprets `$` as variable)
-- Or use single quotes: `'$VAR'` works in most shells
+When using `--inline-rules` with double quotes in bash, escape metavariables:
+- Use `\$VAR` instead of `$VAR` (shell interprets `$` as variable expansion)
+- Alternatively, use single quotes: `'$VAR'` works in most shells
+- In YAML files, no escaping is needed - use `$VAR` directly
 
 **Example:**
 ```bash
-# Correct: escaped $
+# In shell with double quotes: escape the $
 ast-grep scan --inline-rules "rule: {pattern: 'console.log(\$ARG)'}" .
 
-# Or use single quotes
+# In shell with single quotes: no escaping needed
 ast-grep scan --inline-rules 'rule: {pattern: "console.log($ARG)"}' .
+
+# In YAML file: no escaping needed
+# rule.yml
+rule:
+  pattern: console.log($ARG)  # No escaping
 ```
 
 ## Common Use Cases
@@ -314,10 +320,36 @@ rule:
           stopBy: end" /path/to/project
 ```
 
+## Available Example Rules
+
+This skill includes ready-to-use ast-grep rules in the `examples/` directory:
+
+**JavaScript/TypeScript:**
+- `find-async-without-await.yml` - Find async functions without await
+- `find-console-logs.yml` - Find console.log/warn/error statements
+- `find-missing-error-handling.yml` - Find async functions without try-catch
+- `find-functions-many-params.yml` - Find functions with >4 parameters
+- `find-sql-injection-risks.yml` - Find potential SQL injection vulnerabilities
+- `find-react-hooks-in-loops.yml` - Find React hooks in loops/conditions
+- `find-todos.yml` - Find TODO/FIXME/HACK comments
+
+**Python:**
+- `python-find-print-statements.yml` - Find print() calls
+- `python-find-bare-except.yml` - Find bare except clauses
+
+When users ask for common patterns, consider using or adapting these existing rules rather than creating new ones from scratch. You can examine these files to understand their structure and adapt them to similar use cases.
+
 ## Resources
 
-### references/
-Contains detailed documentation for ast-grep rule syntax:
-- `rule_reference.md`: Comprehensive ast-grep rule documentation covering atomic rules, relational rules, composite rules, and metavariables
+### Available Directories
+- `examples/` - Ready-to-use rule files for common patterns
+- `tests/` - Test files with example code for validating rules
+- `references/` - Detailed ast-grep syntax documentation
+- `docs/` - Performance and security guides
 
-Load these references when detailed rule syntax information is needed.
+### Key Files
+- `references/rule_reference.md` - Comprehensive ast-grep rule documentation covering atomic rules, relational rules, composite rules, and metavariables
+- `examples/README.md` - Complete list of available example rules
+- `tests/README.md` - Guide for testing rules
+
+Load these references when detailed rule syntax information is needed or when users ask about specific patterns.

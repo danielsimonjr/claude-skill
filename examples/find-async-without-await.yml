@@ -1,0 +1,43 @@
+# Find async functions that don't use await
+#
+# This rule finds async functions that don't contain any await expressions.
+# These may be unnecessary async functions that can be refactored to regular functions.
+#
+# Example matches:
+#   async function foo() { return 1; }
+#   async () => { console.log('test'); }
+#
+# Usage:
+#   ast-grep scan --rule find-async-without-await.yml /path/to/project
+
+id: async-without-await
+language: javascript
+severity: warning
+message: "Async function does not use await - consider making it a regular function"
+
+rule:
+  # Match async functions
+  any:
+    - kind: function_declaration
+    - kind: arrow_function
+    - kind: function_expression
+    - kind: method_definition
+
+  # Must have async modifier
+  has:
+    kind: async
+
+  # Must NOT have await expression
+  not:
+    has:
+      pattern: await $_
+      stopBy: end
+
+# Optional: Provide a fix suggestion
+fix: |
+  Remove the async keyword if the function doesn't need to await asynchronous operations
+
+# Additional metadata
+note: |
+  If the function is intentionally async to maintain API consistency or for future use,
+  you can safely ignore this warning.

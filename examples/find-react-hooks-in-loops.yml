@@ -1,0 +1,82 @@
+# Find React hooks used inside loops or conditions
+#
+# React hooks must be called at the top level of a component, not inside loops,
+# conditions, or nested functions. This is a Rules of Hooks violation.
+#
+# Example matches:
+#   if (condition) { useState(0); }
+#   for (let i = 0; i < 10; i++) { useEffect(() => {}); }
+#
+# Usage:
+#   ast-grep scan --rule find-react-hooks-in-loops.yml /path/to/project
+
+id: react-hooks-in-loops
+language: javascript
+severity: error
+message: "React Hook called conditionally or in a loop - violates Rules of Hooks"
+
+rule:
+  any:
+    # Hook calls inside if statements
+    - pattern: use$HOOK($$$)
+      inside:
+        kind: if_statement
+        stopBy: end
+
+    # Hook calls inside for loops
+    - pattern: use$HOOK($$$)
+      inside:
+        kind: for_statement
+        stopBy: end
+
+    # Hook calls inside while loops
+    - pattern: use$HOOK($$$)
+      inside:
+        kind: while_statement
+        stopBy: end
+
+    # Hook calls inside switch cases
+    - pattern: use$HOOK($$$)
+      inside:
+        kind: switch_statement
+        stopBy: end
+
+    # Hook calls inside ternary expressions
+    - pattern: use$HOOK($$$)
+      inside:
+        kind: ternary_expression
+        stopBy: end
+
+    # Hook calls inside logical expressions (&& ||)
+    - pattern: use$HOOK($$$)
+      inside:
+        kind: binary_expression
+        has:
+          any:
+            - pattern: "&&"
+            - pattern: "||"
+
+# Additional metadata
+note: |
+  React Hooks must be called in the exact same order on every render.
+  Calling hooks conditionally or in loops can break this rule and cause bugs.
+
+  Rules of Hooks:
+  1. Only call hooks at the top level of a function component or custom hook
+  2. Don't call hooks inside loops, conditions, or nested functions
+  3. Only call hooks from React function components or custom hooks
+
+  How to fix:
+
+  Bad:
+    if (condition) {
+      const [state, setState] = useState(0);
+    }
+
+  Good:
+    const [state, setState] = useState(0);
+    if (condition) {
+      // use state here
+    }
+
+  For more information: https://react.dev/reference/rules/rules-of-hooks

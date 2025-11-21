@@ -1,0 +1,78 @@
+name: ast-grep
+version: 1.1.0
+description: Structural code search using Abstract Syntax Trees for Claude Code
+author: Claude Code Community
+license: MIT
+homepage: https://github.com/yourusername/ast-grep-skill
+repository: https://github.com/yourusername/ast-grep-skill
+
+# Requirements
+requires:
+  ast-grep: ">=0.20.0"
+  claude-code: ">=1.0.0"
+
+# Supported languages (via ast-grep)
+languages:
+  - javascript
+  - typescript
+  - python
+  - rust
+  - go
+  - java
+  - c
+  - cpp
+  - ruby
+  - php
+  - kotlin
+  - swift
+  - csharp
+
+# Skill metadata
+category: code-search
+tags:
+  - ast
+  - search
+  - refactoring
+  - code-analysis
+  - structural-search
+
+# Installation
+installation:
+  type: manual
+  steps:
+    - "Install ast-grep: brew install ast-grep (macOS) or npm install -g @ast-grep/cli"
+    - "Clone or download this skill to your Claude Code skills directory"
+    - "Verify installation: ast-grep --version"
+
+# Usage
+usage:
+  trigger: explicit
+  examples:
+    - "Use ast-grep to find all async functions with await"
+    - "Find console.log calls inside class methods using ast-grep"
+    - "Search for missing error handling with ast-grep"
+
+# Files
+files:
+  main: ast-grep/SKILL.md
+  documentation:
+    - README.md
+    - ast-grep/references/rule_reference.md
+    - docs/PERFORMANCE.md
+    - docs/SECURITY.md
+  examples:
+    - examples/
+  tests:
+    - tests/
+
+# Changelog
+changelog: CHANGELOG.md
+
+# Contributing
+contributing: CONTRIBUTING.md
+
+# Support
+support:
+  documentation: README.md
+  issues: https://github.com/yourusername/ast-grep-skill/issues
+  ast-grep: https://github.com/ast-grep/ast-grep

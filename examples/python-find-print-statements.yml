@@ -1,0 +1,45 @@
+# Find print() statements in Python code
+#
+# Print statements are often used for debugging and should typically be removed
+# or replaced with proper logging before production deployment.
+#
+# Example matches:
+#   print("debug message")
+#   print(variable)
+#   print(f"Value: {value}")
+#
+# Usage:
+#   ast-grep scan --rule python-find-print-statements.yml /path/to/project
+
+id: python-print-statements
+language: python
+severity: info
+message: "Print statement found - consider using logging instead"
+
+rule:
+  # Match print function calls
+  pattern: print($$$ARGS)
+
+# Additional metadata
+note: |
+  In production code, use the logging module instead of print():
+
+  Instead of:
+    print(f"Processing {item}")
+
+  Use:
+    import logging
+    logger = logging.getLogger(__name__)
+    logger.info(f"Processing {item}")
+
+  Benefits of logging:
+  - Different log levels (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+  - Can be configured to write to files, syslog, etc.
+  - Can be disabled in production
+  - Better control over output format
+  - Thread-safe
+
+  Exceptions:
+  - CLI tools where print() is the intended output mechanism
+  - Interactive scripts or notebooks
+  - Test files where print() is used for debugging tests
